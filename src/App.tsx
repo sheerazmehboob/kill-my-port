@@ -28,7 +28,8 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [protocolFilter, setProtocolFilter] = useState<'ALL' | Protocol>('ALL');
   const [showSystemPorts, setShowSystemPorts] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  // Bookmarks start collapsed until you have some (or you open them); the choice is remembered.
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => localStorage.getItem('kmp-sidebar') === 'open');
   const [highlightedPort, setHighlightedPort] = useState<number | undefined>();
   const [inspectedPort, setInspectedPort] = useState<PortInfo | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -72,7 +73,9 @@ function App() {
 
   // Load custom ports on mount
   useEffect(() => {
-    setCustomPorts(storageService.getCustomPorts());
+    const saved = storageService.getCustomPorts();
+    setCustomPorts(saved);
+    if (saved.length > 0 && localStorage.getItem('kmp-sidebar') === null) setIsSidebarOpen(true);
   }, []);
 
   const addToast = useCallback((type: ToastMessage['type'], message: string, duration?: number) => {
@@ -314,7 +317,10 @@ function App() {
           onKillProcess={handleKillProcess}
           onManageCustomPorts={() => setIsCustomPortsOpen(true)}
           isOpen={isSidebarOpen}
-          onToggle={() => setIsSidebarOpen(!isSidebarOpen)}
+          onToggle={() => {
+            localStorage.setItem('kmp-sidebar', isSidebarOpen ? 'closed' : 'open');
+            setIsSidebarOpen(!isSidebarOpen);
+          }}
         />
 
         {/* Port Table */}
@@ -360,8 +366,12 @@ function App() {
       {confirmDialog.port && (
         <ConfirmDialog
           isOpen={confirmDialog.isOpen}
-          title="Kill Process?"
-          message={`Are you sure you want to kill "${confirmDialog.port.processName}" (PID: ${confirmDialog.port.pid})?`}
+          title={`Kill ${confirmDialog.port.processName.replace(/^docker:/, '')} on :${confirmDialog.port.port}?`}
+          message={
+            confirmDialog.port.processName.startsWith('docker:')
+              ? `Port ${confirmDialog.port.port} belongs to a Docker container. Kill My Port will stop the container.`
+              : `This ends process ${confirmDialog.port.pid} and frees port ${confirmDialog.port.port}.`
+          }
           type={getRiskLevel(confirmDialog.port.isSystemProcess, confirmDialog.port.requiresAdmin) === 'high' ? 'danger' : 'warning'}
           confirmText="Kill Process"
           cancelText="Cancel"

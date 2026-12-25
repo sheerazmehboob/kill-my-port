@@ -81,7 +81,7 @@ export function ConfirmDialog({
           </button>
           <button
             onClick={onConfirm}
-            className={type === 'danger' ? 'btn-primary !bg-red-500 hover:!bg-red-600 !text-white' : 'btn-primary'}
+            className={type === 'info' ? 'btn-primary' : 'btn-primary !bg-red-500 hover:!bg-red-600 !text-white'}
           >
             {confirmText}
           </button>
