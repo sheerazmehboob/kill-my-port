@@ -153,7 +153,7 @@ export function PortTable({ ports, onKillProcess, onInspectProcess, customPorts,
                   }`}
                 >
                   {/* Port number */}
-                  <td className="pl-6 pr-4 py-4 whitespace-nowrap">
+                  <td className="pl-6 pr-4 py-3 whitespace-nowrap">
                     <div className="flex items-center gap-2.5">
                       <span className="text-sm font-mono font-bold text-text-primary">{port.port}</span>
                       <span className={`pill ${
@@ -164,7 +164,7 @@ export function PortTable({ ports, onKillProcess, onInspectProcess, customPorts,
                   </td>
 
                   {/* Process name + resources */}
-                  <td className="px-4 py-4">
+                  <td className="px-4 py-3">
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-sm font-mono text-text-primary truncate max-w-[280px]" title={port.processName}>
@@ -181,22 +181,22 @@ export function PortTable({ ports, onKillProcess, onInspectProcess, customPorts,
                   </td>
 
                   {/* PID */}
-                  <td className="px-4 py-4 whitespace-nowrap">
+                  <td className="px-4 py-3 whitespace-nowrap">
                     <span className="text-sm font-mono text-text-secondary">{port.pid || '–'}</span>
                   </td>
 
                   {/* Type badge */}
-                  <td className="px-4 py-4 whitespace-nowrap">
+                  <td className="px-4 py-3 whitespace-nowrap">
                     {getStatusBadge(port)}
                   </td>
 
                   {/* Actions */}
-                  <td className="pl-4 pr-6 py-4 whitespace-nowrap text-right">
-                    <div className="flex items-center justify-end gap-2.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                  <td className="pl-4 pr-6 py-3 whitespace-nowrap text-right">
+                    <div className="flex items-center justify-end gap-2.5">
                       {onInspectProcess && (
                         <button
                           onClick={(e) => { e.stopPropagation(); onInspectProcess(port); }}
-                          className="btn-secondary"
+                          className="btn-secondary opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                           title="Inspect — view CPU, memory, address and quick-actions"
                         >
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -208,7 +208,7 @@ export function PortTable({ ports, onKillProcess, onInspectProcess, customPorts,
                       <button
                         onClick={(e) => { e.stopPropagation(); handleKill(port); }}
                         disabled={killingPid === port.pid}
-                        className="btn-primary !bg-red-500 hover:!bg-red-600"
+                        className="btn-primary !bg-red-500/10 !text-red-500 !shadow-none hover:!bg-red-600 hover:!text-white group-hover:!bg-red-500 group-hover:!text-white transition-colors"
                         title={`Kill ${port.processName} (PID ${port.pid})`}
                       >
                         {killingPid === port.pid ? (
@@ -239,7 +239,7 @@ export function PortTable({ ports, onKillProcess, onInspectProcess, customPorts,
       {/* Footer status text */}
       <div className="bg-surface border-t border-surface-border px-6 py-2.5 flex items-center justify-between z-10 shrink-0 rounded-b-xl">
         <span className="text-[11px] font-semibold text-text-secondary uppercase tracking-widest">{sortedPorts.length} ports listed</span>
-        <span className="text-[11px] text-text-secondary">Hover a row and click <span className="font-semibold text-text-primary">Inspect</span> for detailed process metrics</span>
+        <span className="text-[11px] text-text-secondary">Click a row for <span className="font-semibold text-text-primary">process details</span></span>
       </div>
     </div>
   );
